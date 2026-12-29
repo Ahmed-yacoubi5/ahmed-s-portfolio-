@@ -22,7 +22,8 @@ import {
   X,
   Play,
   Layers,
-  Maximize2
+  Maximize2,
+  Globe
 } from 'lucide-react';
 
 // Import assets
@@ -69,8 +70,10 @@ interface Project {
   name: string;
   description: string;
   images: string[];
-  videoUrl: string;
+  videoUrl?: string;
   prototypeUrl: string;
+  prototypeLabel?: string;
+  badge?: string;
 }
 
 // --- Data ---
@@ -116,6 +119,15 @@ const PROJECTS: Project[] = [
     images: [project2Img],
     videoUrl: 'https://youtube.com/embed/wzsO8o1S94g', // Placeholder
     prototypeUrl: 'https://ggjv4.s3.us-west-1.amazonaws.com/files/games/2025/828780/exec/Ramdal%20Games%20GGJ%20Build_0.7z?VersionId=A9CcOacIZeUjM09ypSZolDK_EX74ub6l'
+  },
+  {
+    id: 3,
+    name: 'Dougga : echoes of an ancient city',
+    description: 'This is a VR game project showcasing the city of dougga , recreated to match its historical forms (work in progress)',
+    images: ['/assets/aistudio/5a77ac28-c1e5-4f08-8066-7d7d86e4a8da_96dcce51.png'],
+    prototypeUrl: 'https://thugga-echoes-of-an-ancient-city-work-in-progress.ai.studio',
+    prototypeLabel: 'Play Live App',
+    badge: 'Live Web / VR · WIP'
   }
 ];
 
@@ -604,36 +616,73 @@ const ProjectsPage = () => {
             viewport={{ once: true }}
             transition={{ delay: i * 0.1 }}
             whileHover={{ y: -10 }}
-            className="glass-card overflow-hidden group"
+            className="glass-card overflow-hidden group flex flex-col"
           >
-            <ProjectSlideshow images={project.images} name={project.name} />
+            {project.images.length > 0 ? (
+              <ProjectSlideshow images={project.images} name={project.name} />
+            ) : (
+              <div className="relative aspect-video overflow-hidden bg-gradient-to-br from-accent-blue/20 via-bg-dark to-accent-purple/20 border-b border-white/5 flex flex-col items-center justify-center p-6 text-center">
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgba(59,130,246,0.18),transparent_65%)]" />
+                <div className="relative z-10 w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-accent-blue mb-3 group-hover:scale-110 transition-transform duration-300">
+                  <Globe size={28} />
+                </div>
+                {project.badge && (
+                  <span className="relative z-10 text-xs font-mono uppercase tracking-widest text-accent-blue/90">
+                    {project.badge}
+                  </span>
+                )}
+              </div>
+            )}
             
-            <div className="p-8">
+            <div className="p-8 flex flex-col flex-1">
               <h3 className="text-2xl mb-4">{project.name}</h3>
               <p className="text-gray-400 text-sm mb-8 leading-relaxed">
                 {project.description}
               </p>
               
-              <div className="space-y-4">
-                <div className="aspect-video rounded-xl overflow-hidden bg-black/40 border border-white/5">
-                  <iframe
-                    width="100%"
-                    height="100%"
-                    src={project.videoUrl}
-                    title={project.name}
-                    frameBorder="0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  ></iframe>
-                </div>
+              <div className="space-y-4 mt-auto">
+                {project.videoUrl ? (
+                  <div className="aspect-video rounded-xl overflow-hidden bg-black/40 border border-white/5">
+                    <iframe
+                      width="100%"
+                      height="100%"
+                      src={project.videoUrl}
+                      title={project.name}
+                      frameBorder="0"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                    ></iframe>
+                  </div>
+                ) : (
+                  <a
+                    href={project.prototypeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="aspect-video rounded-xl overflow-hidden bg-black/30 border border-white/10 hover:border-accent-blue/50 flex flex-col items-center justify-center p-6 text-center transition-colors group/live"
+                  >
+                    <div className="w-12 h-12 rounded-full bg-accent-blue/15 border border-accent-blue/30 flex items-center justify-center text-accent-blue mb-3 group-hover/live:bg-accent-blue group-hover/live:text-white transition-colors">
+                      <Play fill="currentColor" size={18} />
+                    </div>
+                    <span className="text-sm font-semibold text-white mb-1">
+                      Interactive Hosted Experience
+                    </span>
+                    <span className="text-xs text-gray-400">
+                      Opens full-screen in a new tab
+                    </span>
+                  </a>
+                )}
                 
                 <a 
                   href={project.prototypeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full py-3 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-colors"
+                  className={`w-full py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all ${
+                    project.prototypeLabel
+                      ? 'bg-gradient-to-r from-accent-blue to-accent-purple text-white shadow-lg shadow-accent-blue/20 hover:opacity-90'
+                      : 'bg-white/5 hover:bg-white/10 border border-white/10'
+                  }`}
                 >
-                  View Prototype <ExternalLink size={16} />
+                  {project.prototypeLabel || 'View Prototype'} <ExternalLink size={16} />
                 </a>
               </div>
             </div>
